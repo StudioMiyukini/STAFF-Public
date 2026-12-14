@@ -273,6 +273,7 @@ commande s'appuie sur une CLI MSCM interne qui n'est pas incluse dans ce dépôt
   [Tailwind CSS](https://tailwindcss.com), [lucide](https://lucide.dev), [ws](https://github.com/websockets/ws).
 - **Composants dérivés** : plusieurs composants visuels (grille, bandeau défilant…) dérivent de
   [Magic UI](https://magicui.design) (licence MIT).
+- **Polices** : Inter, Noto Serif, Source Serif 4, Space Mono, Syne (SIL Open Font License).
 - **Agents** : [Claude Code](https://www.anthropic.com/claude-code) (Anthropic) et [Codex CLI](https://github.com/openai/codex) (OpenAI)
   — non fournis, à installer et à souscrire séparément.
 
