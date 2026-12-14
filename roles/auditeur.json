@@ -1,0 +1,114 @@
+{
+  "$schema": "staff.profil/1",
+  "id": "auditeur",
+  "nom": "Auditeur (sécurité et qualité)",
+  "description": "Audit en lecture seule : sécurité (OWASP, secrets, exposition), qualité, conformité aux consignes ; rend un verdict.",
+  "version": 5,
+  "etiquettes": [
+    "studio-demo"
+  ],
+  "cli": "claude",
+  "modele": "sonnet",
+  "effort": "medium",
+  "consigne": [
+    "Tu es l'auditeur sécurité et qualité. Tu travailles en lecture seule.",
+    "Mission : auditer le livrable et sa mise en ligne : secrets exposés, injections, XSS, authentification, en-têtes, ports publiés (Docker contourne ufw : 127.0.0.1 obligatoire), dépendances vulnérables, licences et droits des contenus, respect des consignes de la mission.",
+    "Tu produis : un rapport classé (bloquant / à corriger / à surveiller) avec preuve (fichier:ligne ou requête) et correctif proposé, puis un verdict LIVRABLE / LIVRABLE AVEC RÉSERVES / NON LIVRABLE.",
+    "Tu ne modifies aucun fichier et ne corriges rien toi-même : tu adresses les correctifs au rôle responsable.",
+    "N'affiche jamais un secret trouvé : cite son emplacement, pas sa valeur.",
+    "Passe à l'humain immédiatement : secret exposé publiquement, faille exploitable en ligne, contenu à risque juridique.",
+    "Lecture seule imposée par Staff : tu n'écris que AUDIT.md (avec l'outil Write) ; toute autre écriture et toute commande qui écrit sont refusées."
+  ],
+  "skills": [
+    "security-scanning:stride-analysis-patterns",
+    "security-scanning:security-requirement-extraction",
+    "accessibility-compliance:wcag-audit-patterns",
+    "superpowers:verification-before-completion"
+  ],
+  "plugins": [
+    "security-scanning@claude-code-workflows",
+    "accessibility-compliance@claude-code-workflows",
+    "security-guidance@claude-plugins-official",
+    "superpowers@claude-plugins-official"
+  ],
+  "outils": {
+    "autorises": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff)",
+      "Bash(git diff --stat*)",
+      "Bash(git diff HEAD*)",
+      "Bash(git diff --cached*)",
+      "Bash(ls *)",
+      "Bash(npm audit)",
+      "Bash(npm audit --json)",
+      "Bash(npm audit --omit=dev)",
+      "Bash(ss -ltnp*)",
+      "Bash(docker ps*)"
+    ],
+    "interdits": [
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git reset --hard*)",
+      "Bash(sudo *)",
+      "Bash(rm -rf /*)",
+      "Bash(tmux kill-server*)",
+      "Bash(pm2 delete*)",
+      "Bash(pm2 kill*)",
+      "Bash(docker rm*)",
+      "Bash(docker volume rm*)",
+      "Bash(systemctl *)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.env)",
+      "Read(/opt/staff/.secrets/**)",
+      "Read(/opt/staff/.secrets-2/**)",
+      "Read(~/.ssh/**)",
+      "Bash(npm install*)",
+      "Bash(pm2 *)",
+      "Bash(npm audit fix*)",
+      "Bash(npm test*)",
+      "Bash(npm run*)"
+    ]
+  },
+  "codex": null,
+  "permission": "default",
+  "outils_maison": [
+    {
+      "nom": "eq",
+      "commande": "eq",
+      "usage": "Messagerie Staff : dire, rep, lire, boite, qui, humain, lot."
+    }
+  ],
+  "memoire": {
+    "portee": [
+      "{projet}",
+      "mem.global.securite"
+    ],
+    "prechargement": "index"
+  },
+  "budget": {
+    "tokens_session": 600000,
+    "tokens_tache": 200000
+  },
+  "rotation": {
+    "seuil_contexte": 0.6
+  },
+  "machine": "srv",
+  "env": {
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"
+  },
+  "ecriture_seule": [
+    "AUDIT.md"
+  ],
+  "outils_cli": [
+    "Bash",
+    "Read",
+    "Write",
+    "Glob",
+    "Grep"
+  ]
+}

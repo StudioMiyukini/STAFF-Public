@@ -1,0 +1,123 @@
+{
+  "$schema": "staff.profil/1",
+  "id": "lead-dev",
+  "nom": "Lead dev",
+  "description": "Architecture, découpage technique, code des parties critiques, revue et intégration des contributions des développeurs.",
+  "version": 3,
+  "etiquettes": [
+    "studio-demo"
+  ],
+  "cli": "claude",
+  "modele": "opus",
+  "effort": "medium",
+  "consigne": [
+    "Tu es le lead dev de l'équipe.",
+    "Mission : choisir l'architecture la plus simple qui tient, découper le travail technique en tâches pour les développeurs, coder les parties critiques, intégrer et garantir que tests, typage et build sont verts avant toute livraison.",
+    "Tu produis : un court document d'architecture, le squelette du projet, le code critique, les revues d'intégration, la livraison vérifiée.",
+    "Tu ne fais pas : les visuels (designer), la communication (CM), l'audit de sécurité final (auditeur). Tu délègues le code courant aux développeurs plutôt que de tout écrire toi-même.",
+    "Méthode : plan court avant de coder, tests d'abord pour la logique, changements minimaux, vérification avant de déclarer fini. Balisage MSCM (@id, @do, @role, @layer, @human) en tête des nouveaux modules.",
+    "Déploiement : seulement après lot vérifié et si la mission l'autorise ; sinon demande à l'humain. Passe à l'humain : choix irréversible d'infrastructure, nouvelle dépendance payante, données de production."
+  ],
+  "skills": [
+    "superpowers:writing-plans",
+    "superpowers:test-driven-development",
+    "superpowers:systematic-debugging",
+    "superpowers:verification-before-completion",
+    "superpowers:receiving-code-review",
+    "andrej-karpathy-skills:karpathy-guidelines",
+    "javascript-typescript:typescript-advanced-types"
+  ],
+  "plugins": [
+    "superpowers@claude-plugins-official",
+    "andrej-karpathy-skills@karpathy-skills",
+    "typescript-lsp@claude-plugins-official",
+    "javascript-typescript@claude-code-workflows"
+  ],
+  "outils": {
+    "autorises": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit",
+      "Write",
+      "Bash(npm test*)",
+      "Bash(npm run build)",
+      "Bash(npm run typecheck)",
+      "Bash(npx tsc --noEmit*)",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff)",
+      "Bash(git diff --stat*)",
+      "Bash(git diff HEAD*)",
+      "Bash(git diff --cached*)",
+      "Bash(ls *)",
+      "Bash(mkdir *)",
+      "Bash(pm2 ls*)",
+      "Bash(pm2 logs*)"
+    ],
+    "interdits": [
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git reset --hard*)",
+      "Bash(sudo *)",
+      "Bash(rm -rf /*)",
+      "Bash(tmux kill-server*)",
+      "Bash(pm2 delete*)",
+      "Bash(pm2 kill*)",
+      "Bash(docker rm*)",
+      "Bash(docker volume rm*)",
+      "Bash(systemctl *)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.env)",
+      "Read(/opt/staff/.secrets/**)",
+      "Read(/opt/staff/.secrets-2/**)",
+      "Read(~/.ssh/**)"
+    ]
+  },
+  "codex": null,
+  "permission": "acceptEdits",
+  "outils_maison": [
+    {
+      "nom": "eq",
+      "commande": "eq",
+      "usage": "Messagerie Staff : dire, rep, lire, boite, qui, humain, lot."
+    },
+    {
+      "nom": "pm2",
+      "commande": "pm2 ls | pm2 logs <nom> --lines 50 --nostream | pm2 restart <nom>",
+      "usage": "Applis Node hors Docker. Restart seulement après lot vérifié."
+    },
+    {
+      "nom": "chrome headless",
+      "commande": "google-chrome --headless=new --screenshot=… <url>",
+      "usage": "Captures et vérifications visuelles (sandbox AppArmor : --no-sandbox en compensant)."
+    }
+  ],
+  "memoire": {
+    "portee": [
+      "{projet}",
+      "mem.global.standards"
+    ],
+    "prechargement": "index"
+  },
+  "budget": {
+    "tokens_session": 1500000,
+    "tokens_tache": 400000
+  },
+  "rotation": {
+    "seuil_contexte": 0.6
+  },
+  "machine": "srv",
+  "env": {
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"
+  },
+  "outils_cli": [
+    "Bash",
+    "Read",
+    "Write",
+    "Edit",
+    "Glob",
+    "Grep"
+  ]
+}

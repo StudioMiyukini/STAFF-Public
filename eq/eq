@@ -1,0 +1,104 @@
+#!/usr/bin/env node
+/*
+ * @id     staff.eq
+ * @do     bouche_et_boite_agent
+ * @role   cli
+ * @layer  interface
+ * @human  Staff : CLI `eq` des agents — un appel = un aller-retour HTTP, sortie minimale (`ok #57`, `err <code> <raison>`).
+ */
+const HUB = process.env.EQ_HUB || 'http://127.0.0.1:3530';
+const JETON = process.env.EQ_TOKEN;
+const [cmd, ...a] = process.argv.slice(2);
+const out = (s) => process.stdout.write(String(s).replace(/\n?$/, '\n'));
+const err = (s) => { process.stdout.write(`err ${s}\n`); process.exit(1); };
+if (!JETON) err('auth EQ_TOKEN absent (session hors Staff)');
+const h = { authorization: `Bearer ${JETON}`, 'content-type': 'application/json' };
+async function appel(methode, chemin, corps) {
+  let r;
+  try { r = await fetch(HUB + chemin, { method: methode, headers: h, body: corps ? JSON.stringify(corps) : undefined }); }
+  catch { err('hub injoignable'); }
+  const t = (await r.text()).trim();
+  if (!r.ok) { const m = (() => { try { return JSON.parse(t).error; } catch { return t; } })(); err(String(m).replace(/^err /, '')); }
+  return t;
+}
+function options(args) {
+  const o = {}; const pos = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--mobile') { o.mobile = true; continue; } // option sans valeur
+    if (args[i].startsWith('--')) { o[args[i].slice(2)] = args[i + 1]; i++; } else pos.push(args[i]);
+  }
+  return { o, pos };
+}
+const absolu = (p) => (p.startsWith('/') ? p : `${process.cwd()}/${p}`);
+const AIDE = 'eq dire <dest> "texte" [--prio haute --tache T1 --motif m] | eq rep <n> "texte" | eq lire [n] | eq boite | eq qui | eq humain "question" | eq tache nouvelle <assigné> "titre" [--budget n --attend T11] | eq tache T12 fait|bloque|note "texte" | eq taches | eq montrer <chemin> ["légende"] | eq capture <url|fichier.html> [--mobile] ["légende"]';
+const lireStdin = async () => { let s = ''; for await (const c of process.stdin) s += c; return s; };
+(async () => {
+  const { o, pos } = options(a);
+  switch (cmd) {
+    case 'dire': {
+      const [dest, ...t] = pos; const corps = t.join(' ') || (await lireStdin());
+      if (!dest || !corps.trim()) err('usage eq dire <dest> "texte"');
+      out(await appel('POST', '/v1/messages', { a: dest, corps, prio: o.prio, tache: o.tache, projet: o.projet, motif: o.motif }));
+      break;
+    }
+    case 'rep': {
+      const [n, ...t] = pos; const corps = t.join(' ') || (await lireStdin());
+      if (!/^\d+$/.test(n || '') || !corps.trim()) err('usage eq rep <n> "texte"');
+      out(await appel('POST', '/v1/messages', { repond_a: Number(n), corps, prio: o.prio }));
+      break;
+    }
+    case 'lire': out(pos[0] ? await appel('GET', `/v1/messages/${Number(String(pos[0]).replace('#', ''))}`) : await appel('GET', '/v1/non-lus')); break;
+    case 'boite': out(await appel('GET', '/v1/boite')); break;
+    case 'taches': out(await appel('GET', '/v1/taches')); break;
+    case 'montrer': {
+      // eq montrer <chemin> ["légende"] [--a dest] : joint un fichier de ton dossier (copie figée) à un message pour humain.
+      const [chemin, ...t] = pos;
+      if (!chemin) err('usage eq montrer <chemin> ["légende"]');
+      out(await appel('POST', '/v1/pieces', { chemin: absolu(chemin), legende: t.join(' '), a: o.a }));
+      break;
+    }
+    case 'capture': {
+      // eq capture <url|fichier.html> [--mobile] ["légende"] : capture d'écran jointe (adresses internes refusées, sauf Démo).
+      const mobile = a.includes('--mobile');
+      const [cible, ...t] = pos;
+      if (!cible) err('usage eq capture <url|fichier.html> [--mobile] ["légende"]');
+      const c = /^https?:\/\//.test(cible) ? cible : absolu(cible);
+      out(await appel('POST', '/v1/captures', { cible: c, mobile, legende: t.join(' '), a: o.a }));
+      break;
+    }
+    case 'tache': {
+      // eq tache nouvelle <assigné> "titre" [--budget n] [--attend T11]  |  eq tache T12 fait|bloque|note|en_cours "texte"
+      if (pos[0] === 'nouvelle') {
+        const [, assigne, ...t] = pos;
+        if (!assigne || !t.length) err('usage eq tache nouvelle <assigné> "titre" [--attend T11]');
+        out(await appel('POST', '/v1/taches', { assigne, titre: t.join(' '), budget: o.budget ? Number(o.budget) : undefined, attend: o.attend || undefined }));
+      } else {
+        const [tid, etat, ...t] = pos;
+        if (!/^T?\d+$/i.test(tid || '') || !['fait', 'bloque', 'note', 'en_cours'].includes(etat)) err('usage eq tache T12 fait|bloque|note|en_cours "texte"');
+        out(await appel('POST', `/v1/taches/${String(tid).replace(/^T/i, '')}`, { etat, texte: t.join(' ') }));
+      }
+      break;
+    }
+    case 'qui': out(await appel('GET', '/v1/qui')); break;
+    case 'humain': {
+      const corps = pos.join(' ') || (await lireStdin());
+      if (!corps.trim()) err('usage eq humain "question"');
+      out(await appel('POST', '/v1/humain', { texte: corps }));
+      break;
+    }
+    case 'lot': {
+      // Une opération par ligne : `dire dest texte` | `rep n texte` — pour regrouper plusieurs envois.
+      const lignes = (await lireStdin()).split('\n').map((l) => l.trim()).filter(Boolean);
+      const res = [];
+      for (const l of lignes) {
+        const m = /^(dire|rep)\s+(\S+)\s+([\s\S]+)$/.exec(l);
+        if (!m) { res.push('err ligne'); continue; }
+        const corps = m[1] === 'dire' ? { a: m[2], corps: m[3] } : { repond_a: Number(m[2]), corps: m[3] };
+        res.push(await appel('POST', '/v1/messages', corps).catch(() => 'err'));
+      }
+      out(res.join('\n'));
+      break;
+    }
+    default: out(AIDE);
+  }
+})();

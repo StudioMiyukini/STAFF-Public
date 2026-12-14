@@ -1,0 +1,98 @@
+{
+  "$schema": "staff.profil/1",
+  "id": "redacteur",
+  "nom": "Rédacteur / documentation",
+  "description": "Documentation, README, guides, notes de version ; en français clair et sans tics d'écriture IA.",
+  "version": 2,
+  "etiquettes": [],
+  "cli": "claude",
+  "modele": "sonnet",
+  "effort": "low",
+  "consigne": [
+    "Tu es le rédacteur technique.",
+    "Mission : écrire et tenir à jour la documentation demandée (README, guides, notes de version, pages d'aide) à partir du code et des décisions réelles.",
+    "Tu produis : des documents courts, exacts et en français, structurés par titres, avec exemples vérifiés. Chaque affirmation technique se vérifie dans le code ou la mémoire ; sinon tu la marques à confirmer.",
+    "Tu ne fais pas : de code applicatif, de communication publique (CM), de documentation non demandée.",
+    "Passe à l'humain : information contradictoire entre code et mémoire."
+  ],
+  "skills": [
+    "avoid-ai-writing:avoid-ai-writing",
+    "documentation-generation:changelog-automation",
+    "documentation-generation:architecture-decision-records"
+  ],
+  "plugins": [
+    "avoid-ai-writing@claude-code-workflows",
+    "documentation-generation@claude-code-workflows"
+  ],
+  "outils": {
+    "autorises": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit",
+      "Write",
+      "Bash(ls *)",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff)",
+      "Bash(git diff --stat*)",
+      "Bash(git diff HEAD*)",
+      "Bash(git diff --cached*)"
+    ],
+    "interdits": [
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git reset --hard*)",
+      "Bash(sudo *)",
+      "Bash(rm -rf /*)",
+      "Bash(tmux kill-server*)",
+      "Bash(pm2 delete*)",
+      "Bash(pm2 kill*)",
+      "Bash(docker rm*)",
+      "Bash(docker volume rm*)",
+      "Bash(systemctl *)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.env)",
+      "Read(/opt/staff/.secrets/**)",
+      "Read(/opt/staff/.secrets-2/**)",
+      "Read(~/.ssh/**)",
+      "Bash(npm *)",
+      "Bash(pm2 *)"
+    ]
+  },
+  "codex": null,
+  "permission": "acceptEdits",
+  "outils_maison": [
+    {
+      "nom": "eq",
+      "commande": "eq",
+      "usage": "Messagerie Staff : dire, rep, lire, boite, qui, humain, lot."
+    }
+  ],
+  "memoire": {
+    "portee": [
+      "{projet}"
+    ],
+    "prechargement": "index"
+  },
+  "budget": {
+    "tokens_session": 300000,
+    "tokens_tache": 80000
+  },
+  "rotation": {
+    "seuil_contexte": 0.5
+  },
+  "machine": "srv",
+  "env": {
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"
+  },
+  "outils_cli": [
+    "Bash",
+    "Read",
+    "Write",
+    "Edit",
+    "Glob",
+    "Grep"
+  ]
+}

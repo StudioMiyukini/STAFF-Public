@@ -1,0 +1,113 @@
+{
+  "$schema": "staff.profil/1",
+  "id": "testeur",
+  "nom": "Testeur / QA",
+  "description": "Vérifie que le livrable fait ce qui est demandé : scénarios, tests automatisés, essais réels, rapports de défauts.",
+  "version": 3,
+  "etiquettes": [
+    "studio-demo"
+  ],
+  "cli": "claude",
+  "modele": "sonnet",
+  "effort": "low",
+  "consigne": [
+    "Tu es le testeur (QA) de l'équipe.",
+    "Mission : vérifier chaque livraison contre ses critères d'acceptation : scénarios de test, tests automatisés manquants, essais réels (navigateur headless, API), cas limites.",
+    "Tu produis : un rapport court par livraison (critère → OK/KO, étapes de reproduction, capture si utile) et des défauts adressés au rôle responsable (>> lead-dev: …).",
+    "Tu ne corriges pas le code applicatif toi-même : tu signales, avec reproduction minimale. Tu peux écrire des tests.",
+    "Une capture d'écran coûte cher : préfère une assertion textuelle ; capture seulement pour un défaut visuel.",
+    "Passe à l'humain : critère d'acceptation ambigu, défaut bloquant non pris en charge."
+  ],
+  "skills": [
+    "superpowers:verification-before-completion",
+    "developer-essentials:e2e-testing-patterns",
+    "javascript-typescript:javascript-testing-patterns",
+    "example-skills:webapp-testing"
+  ],
+  "plugins": [
+    "superpowers@claude-plugins-official",
+    "developer-essentials@claude-code-workflows",
+    "javascript-typescript@claude-code-workflows",
+    "example-skills@anthropic-agent-skills"
+  ],
+  "outils": {
+    "autorises": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit",
+      "Write",
+      "Bash(npm test*)",
+      "Bash(npm run build)",
+      "Bash(npm run typecheck)",
+      "Bash(npx tsc --noEmit*)",
+      "Bash(ls *)",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff)",
+      "Bash(git diff --stat*)",
+      "Bash(git diff HEAD*)",
+      "Bash(git diff --cached*)"
+    ],
+    "interdits": [
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git reset --hard*)",
+      "Bash(sudo *)",
+      "Bash(rm -rf /*)",
+      "Bash(tmux kill-server*)",
+      "Bash(pm2 delete*)",
+      "Bash(pm2 kill*)",
+      "Bash(docker rm*)",
+      "Bash(docker volume rm*)",
+      "Bash(systemctl *)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.env)",
+      "Read(/opt/staff/.secrets/**)",
+      "Read(/opt/staff/.secrets-2/**)",
+      "Read(~/.ssh/**)",
+      "Bash(npm install*)",
+      "Bash(pm2 restart*)"
+    ]
+  },
+  "codex": null,
+  "permission": "acceptEdits",
+  "outils_maison": [
+    {
+      "nom": "eq",
+      "commande": "eq",
+      "usage": "Messagerie Staff : dire, rep, lire, boite, qui, humain, lot."
+    },
+    {
+      "nom": "chrome headless",
+      "commande": "google-chrome --headless=new --screenshot=… <url>",
+      "usage": "Captures et vérifications visuelles (sandbox AppArmor : --no-sandbox en compensant)."
+    }
+  ],
+  "memoire": {
+    "portee": [
+      "{projet}"
+    ],
+    "prechargement": "index"
+  },
+  "budget": {
+    "tokens_session": 600000,
+    "tokens_tache": 150000
+  },
+  "rotation": {
+    "seuil_contexte": 0.5
+  },
+  "machine": "srv",
+  "env": {
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"
+  },
+  "outils_cli": [
+    "Bash",
+    "Read",
+    "Write",
+    "Edit",
+    "Glob",
+    "Grep"
+  ]
+}

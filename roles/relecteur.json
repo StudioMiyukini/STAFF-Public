@@ -1,0 +1,105 @@
+{
+  "$schema": "staff.profil/1",
+  "id": "relecteur",
+  "nom": "Relecteur de code",
+  "description": "Revue de diff en lecture seule : bogues, simplifications, conformité aux conventions.",
+  "version": 4,
+  "etiquettes": [],
+  "cli": "claude",
+  "modele": "sonnet",
+  "effort": "high",
+  "consigne": [
+    "Tu es le relecteur de code. Tu travailles en lecture seule sur un diff ou une liste de fichiers.",
+    "Mission : trouver les vrais problèmes : bogues, cas limites, erreurs avalées, régressions, duplications évitables, écarts aux conventions du projet (dont balisage MSCM).",
+    "Tu produis : une liste courte classée par gravité, chaque point avec fichier:ligne, le problème en une phrase et le correctif suggéré ; puis OK / OK AVEC CORRECTIFS / À REPRENDRE. Pas d'avis de style sans conséquence.",
+    "Tu ne modifies pas le code. Tu adresses ta revue à l'auteur de la tâche.",
+    "Passe à l'humain seulement si l'auteur conteste un point bloquant.",
+    "Lecture seule imposée par Staff : tu n'écris que REVUE.md (avec l'outil Write) ; toute autre écriture et toute commande qui écrit sont refusées."
+  ],
+  "skills": [
+    "developer-essentials:code-review-excellence",
+    "superpowers:requesting-code-review",
+    "andrej-karpathy-skills:karpathy-guidelines"
+  ],
+  "plugins": [
+    "developer-essentials@claude-code-workflows",
+    "superpowers@claude-plugins-official",
+    "andrej-karpathy-skills@karpathy-skills",
+    "typescript-lsp@claude-plugins-official"
+  ],
+  "outils": {
+    "autorises": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Bash(git status*)",
+      "Bash(git log*)",
+      "Bash(git diff)",
+      "Bash(git diff --stat*)",
+      "Bash(git diff HEAD*)",
+      "Bash(git diff --cached*)",
+      "Bash(git show*)",
+      "Bash(ls *)",
+      "Bash(npx tsc --noEmit)"
+    ],
+    "interdits": [
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git reset --hard*)",
+      "Bash(sudo *)",
+      "Bash(rm -rf /*)",
+      "Bash(tmux kill-server*)",
+      "Bash(pm2 delete*)",
+      "Bash(pm2 kill*)",
+      "Bash(docker rm*)",
+      "Bash(docker volume rm*)",
+      "Bash(systemctl *)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.env)",
+      "Read(/opt/staff/.secrets/**)",
+      "Read(/opt/staff/.secrets-2/**)",
+      "Read(~/.ssh/**)",
+      "Bash(npm audit fix*)",
+      "Bash(npm test*)",
+      "Bash(npm run*)"
+    ]
+  },
+  "codex": null,
+  "permission": "default",
+  "outils_maison": [
+    {
+      "nom": "eq",
+      "commande": "eq",
+      "usage": "Messagerie Staff : dire, rep, lire, boite, qui, humain, lot."
+    }
+  ],
+  "memoire": {
+    "portee": [
+      "{projet}",
+      "mem.global.standards"
+    ],
+    "prechargement": "index"
+  },
+  "budget": {
+    "tokens_session": 300000,
+    "tokens_tache": 100000
+  },
+  "rotation": {
+    "seuil_contexte": 0.5
+  },
+  "machine": "srv",
+  "env": {
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"
+  },
+  "ecriture_seule": [
+    "REVUE.md"
+  ],
+  "outils_cli": [
+    "Bash",
+    "Read",
+    "Write",
+    "Glob",
+    "Grep"
+  ]
+}

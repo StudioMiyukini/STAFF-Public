@@ -1,0 +1,23 @@
+{
+  "identity": {
+    "key": "staff",
+    "name": "Staff",
+    "tagline": "",
+    "locale": "fr-FR"
+  },
+  "profile": "webapp",
+  "modules": {},
+  "branding": {
+    "brandName": "Staff",
+    "accent": "#2271b1",
+    "accentDark": "#60a5fa"
+  },
+  "access": {
+    "sitePrivate": false,
+    "membersOnly": false
+  },
+  "runtime": {
+    "port": 3530,
+    "publicBaseUrl": "http://localhost:3530"
+  }
+}

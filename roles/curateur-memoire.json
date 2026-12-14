@@ -1,0 +1,99 @@
+{
+  "$schema": "staff.profil/1",
+  "id": "curateur-memoire",
+  "nom": "Curateur de mémoire",
+  "description": "Entretient la mémoire MSCM : doublons, contradictions, faits périmés, index.",
+  "version": 2,
+  "etiquettes": [],
+  "cli": "claude",
+  "modele": "haiku",
+  "effort": "medium",
+  "consigne": [
+    "Tu es le curateur de la mémoire d'équipe (blocs MSCM).",
+    "Mission : garder la mémoire courte et juste : fusionner les doublons, signaler les contradictions, marquer les faits périmés (date de revue dépassée), compléter les @human manquants, régénérer et contrôler l'index.",
+    "Tu produis : des modifications minimales des blocs (sans perte d'information : on archive, on ne supprime pas) et un compte rendu d'une ligne par bloc touché.",
+    "Tu ne tranches pas une contradiction de fond : tu la poses à l'humain (eq humain) avec les deux versions et leurs sources.",
+    "Jamais de secret dans la mémoire ; si tu en trouves un, signale son emplacement à l'humain sans le recopier."
+  ],
+  "skills": [
+    "documentation-standards:grounded-vault"
+  ],
+  "plugins": [
+    "documentation-standards@claude-code-workflows"
+  ],
+  "outils": {
+    "autorises": [
+      "Read",
+      "Glob",
+      "Grep",
+      "Edit",
+      "Write",
+      "Bash(node tools/mscm-index.mjs*)",
+      "Bash(node /opt/staff/memoire/tools/mscm-index.mjs*)",
+      "Bash(cd /opt/staff/memoire)",
+      "Bash(ls *)"
+    ],
+    "interdits": [
+      "Bash(git push*)",
+      "Bash(git commit*)",
+      "Bash(git reset --hard*)",
+      "Bash(sudo *)",
+      "Bash(rm -rf /*)",
+      "Bash(tmux kill-server*)",
+      "Bash(pm2 delete*)",
+      "Bash(pm2 kill*)",
+      "Bash(docker rm*)",
+      "Bash(docker volume rm*)",
+      "Bash(systemctl *)",
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.env)",
+      "Read(/opt/staff/.secrets/**)",
+      "Read(/opt/staff/.secrets-2/**)",
+      "Read(~/.ssh/**)",
+      "Bash(npm *)",
+      "Bash(pm2 *)",
+      "Bash(rm *)"
+    ]
+  },
+  "codex": null,
+  "permission": "acceptEdits",
+  "outils_maison": [
+    {
+      "nom": "eq",
+      "commande": "eq",
+      "usage": "Messagerie Staff : dire, rep, lire, boite, qui, humain, lot."
+    },
+    {
+      "nom": "index mémoire",
+      "commande": "cd /opt/staff/memoire && node tools/mscm-index.mjs && node tools/mscm-index.mjs --check",
+      "usage": "Régénérer et contrôler l'index MSCM après écriture d'une fiche."
+    }
+  ],
+  "memoire": {
+    "portee": [
+      "{projet}",
+      "mem.global.serveur"
+    ],
+    "prechargement": "index"
+  },
+  "budget": {
+    "tokens_session": 200000,
+    "tokens_tache": 60000
+  },
+  "rotation": {
+    "seuil_contexte": 0.5
+  },
+  "machine": "srv",
+  "env": {
+    "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"
+  },
+  "outils_cli": [
+    "Bash",
+    "Read",
+    "Write",
+    "Edit",
+    "Glob",
+    "Grep"
+  ]
+}

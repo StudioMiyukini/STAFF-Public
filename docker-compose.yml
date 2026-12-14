@@ -1,0 +1,27 @@
+# PostgreSQL de developpement pour CMS-MASTER.
+#   docker compose up -d      demarre la base
+#   docker compose down       arrete (les donnees restent dans le volume)
+#   docker compose down -v    arrete ET efface les donnees
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: staff-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: cms_staff
+      # Collation francaise : tris et comparaisons corrects sur les accents.
+      LANG: fr_FR.utf8
+    ports:
+      - '6530:5432'
+    volumes:
+      - staff-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d cms_staff']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  staff-data:

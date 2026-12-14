@@ -1,0 +1,14 @@
+{
+  "name": "Staff — orchestrateur",
+  "short_name": "Staff",
+  "lang": "fr",
+  "start_url": "/admin/staff",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1d2a4a",
+  "icons": [
+    { "src": "/staff-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/staff-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

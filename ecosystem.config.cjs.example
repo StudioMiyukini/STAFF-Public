@@ -1,0 +1,49 @@
+// PM2 — copier en « ecosystem.config.cjs » et renseigner les secrets.
+//   pm2 start ecosystem.config.cjs
+//
+// Ce fichier contient des secrets : il est exclu de git. Ne le commitez jamais.
+// Generez SESSION_SECRET avec :
+//   node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+module.exports = {
+  apps: [
+    {
+      name: 'cms-core',
+      script: 'node_modules/tsx/dist/cli.mjs',
+      args: 'server/index.ts',
+      cwd: __dirname,
+      env: {
+        NODE_ENV: 'production',
+        PORT: '3470',
+        PUBLIC_BASE_URL: 'https://exemple.fr',
+
+        // Base de donnees — OBLIGATOIRE en production (le serveur refuse de
+        // demarrer sans, pour ne pas ecrire dans la base de developpement).
+        DATABASE_URL: 'postgresql://utilisateur:motdepasse@localhost:5432/ma_base',
+        PG_POOL_MAX: '10',
+
+        // Secrets — remplacez par des valeurs uniques et privees.
+        SESSION_SECRET: 'REMPLACE-MOI-PAR-UNE-CHAINE-ALEATOIRE',
+        CMS_ADMIN_USER: 'admin',
+        CMS_ADMIN_PASSWORD: 'REMPLACE-MOI',
+
+        // E-mail (facultatif) — sans SMTP, les envois sont journalises sans partir.
+        // SMTP_HOST: 'smtp.exemple.fr',
+        // SMTP_PORT: '587',
+        // SMTP_USER: '',
+        // SMTP_PASS: '',
+        // SMTP_FROM: 'Mon Site <contact@exemple.fr>',
+      },
+      // Une seule instance : le cache des reponses publiques vit dans le processus.
+      // Pour passer a plusieurs instances, lisez docs/09-performance.md.
+      instances: 1,
+      exec_mode: 'fork',
+      max_memory_restart: '512M',
+      autorestart: true,
+      watch: false,
+      out_file: 'logs/cms-out.log',
+      error_file: 'logs/cms-err.log',
+      merge_logs: true,
+      time: true,
+    },
+  ],
+};

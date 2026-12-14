@@ -1,0 +1,56 @@
+/*
+ * L'ORDRE DES COUCHES, ET POURQUOI « legacy » EST AU MILIEU.
+ *
+ * styles.css (la feuille du socle) pose `* { margin: 0; padding: 0 }`, hors
+ * couche. Du CSS non calque l'emporte sur du CSS calque QUELLE QUE SOIT la
+ * specificite : toutes les utilitaires d'espacement de Tailwind — `px-4`,
+ * `mb-10`, `p-5`, `mx-auto` — etaient donc calculees a zero. Sans erreur, sans
+ * avertissement : la page se contente d'etre collee au bord gauche.
+ *
+ * On calque donc la feuille heritee (voir la fin de styles.css). Mais PAS en
+ * premier : placee sous `base`, elle perdrait contre le preflight de Tailwind,
+ * qui remettrait a plat les titres et les listes de TOUT le back-office.
+ *
+ * L'ordre ci-dessous est le seul qui tienne les deux bouts :
+ *   theme < base < legacy < components < utilities
+ * la feuille du socle bat le preflight, et les utilitaires battent la feuille.
+ *
+ * Une declaration de couche est autorisee avant `@import` — c'est meme le seul
+ * moyen de fixer l'ordre avant que Tailwind ne declare les siennes.
+ */
+@layer theme, base, legacy, components, utilities;
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+/* Pont de marque : expose les variables de thème CMS-CORE (définies par lib/theme.ts,
+   theme-aware via [data-theme]) comme utilitaires Tailwind — même idiome tokens qu'ui.staff.
+   `inline` => les utilitaires référencent var(--x) au runtime (bascule clair/sombre instantanée). */
+@theme inline {
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-light: var(--accent-light);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-brand: var(--border);
+  --color-ink: var(--text);
+  --color-ink-soft: var(--text-soft);
+  --color-ink-muted: var(--text-muted);
+  --color-ok: var(--success);
+  --color-warn: var(--warning);
+  --color-danger: var(--danger);
+}
+
+/* Accent de marque du registre. Les composants d'ui.staff sont dessinés en
+   violet (`violet-400`, `bg-violet-500/20`…). Une marque qui pose `--st-accent`
+   (et au besoin `--st-accent-clair` pour les teintes pâles) les recolore tous,
+   sans patcher un composant. Sans ces jetons, chaque teinte retombe sur sa valeur
+   Tailwind exacte : rendu inchangé. `inline` : résolu au point d'usage, donc un
+   jeton posé sur un conteneur de marque suffit. */
+@theme inline {
+  --color-violet-100: var(--st-accent-clair, oklch(94.3% 0.029 294.588));
+  --color-violet-200: var(--st-accent-clair, oklch(89.4% 0.057 293.283));
+  --color-violet-300: var(--st-accent-clair, oklch(81.1% 0.111 293.571));
+  --color-violet-400: var(--st-accent, oklch(70.2% 0.183 293.541));
+  --color-violet-500: var(--st-accent, oklch(60.6% 0.25 292.717));
+}
